@@ -20,9 +20,9 @@ from custom_components.led_3d_effects.const import DOMAIN
 from led_3d_effects.server import API, create_app
 
 SAMPLE = (Path(__file__).parent.parent / "sample_tree.csv").read_text()
-LIGHT = "light.led_3d_effects"
-SWITCH = "switch.led_3d_effects_cycle_effects"
-SPEED = "number.led_3d_effects_effect_speed"
+LIGHT = "light.christmas_tree"
+SWITCH = "switch.christmas_tree_cycle_effects"
+SPEED = "number.christmas_tree_effect_speed"
 
 
 def free_port() -> int:
@@ -84,7 +84,7 @@ async def eventually(check: Callable[[], bool]) -> None:
 
 
 async def add(hass: HomeAssistant, server: TestServer) -> MockConfigEntry:
-    entry = MockConfigEntry(domain=DOMAIN, title="LED 3D Effects", data=details(server))
+    entry = MockConfigEntry(domain=DOMAIN, title="Christmas tree", data=details(server))
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     return entry
@@ -101,9 +101,14 @@ async def test_discovery(hass: HomeAssistant, server: TestServer) -> None:
         DOMAIN, context={"source": SOURCE_HASSIO}, data=info
     )
     assert (flow["type"], flow["step_id"]) == (FlowResultType.FORM, "hassio_confirm")
-    done = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
+    empty = await hass.config_entries.flow.async_configure(flow["flow_id"], {"name": " "})
+    assert empty["errors"] == {"name": "name_required"}
+    done = await hass.config_entries.flow.async_configure(flow["flow_id"], {"name": "My house"})
     assert done["type"] is FlowResultType.CREATE_ENTRY
-    assert done["data"] == details(server)
+    assert (done["title"], done["data"]) == ("My house", details(server))
+    await hass.async_block_till_done()
+    assert hass.states.get("light.my_house")
+    assert hass.states.get("button.my_house_rocket")
     # The add-on announces itself at every start
     again = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_HASSIO}, data=info
@@ -114,12 +119,13 @@ async def test_discovery(hass: HomeAssistant, server: TestServer) -> None:
 
 async def test_manual_setup(hass: HomeAssistant, server: TestServer) -> None:
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    good = details(server)
+    good = {"name": "Christmas tree", **details(server)}
     for wrong, error in (({"token": "no"}, "invalid_auth"), ({"port": 1}, "cannot_connect")):
         flow = await hass.config_entries.flow.async_configure(flow["flow_id"], {**good, **wrong})
         assert flow["errors"] == {"base": error}
     done = await hass.config_entries.flow.async_configure(flow["flow_id"], good)
     assert done["type"] is FlowResultType.CREATE_ENTRY
+    assert (done["title"], done["data"]) == ("Christmas tree", details(server))
     await hass.config_entries.async_unload(done["result"].entry_id)
 
 
@@ -146,7 +152,7 @@ async def test_control(hass: HomeAssistant, server: TestServer) -> None:
 
     await call(hass, "set_value", SPEED, value=2)
     assert api.settings.params["candy_cane"]["speed"] == 2
-    await call(hass, "set_value", "number.led_3d_effects_slice_height", value=75)
+    await call(hass, "set_value", "number.christmas_tree_slice_height", value=75)
     assert api.settings.params["slice"]["height"] == 0.75
     await call(hass, "turn_on", SWITCH)
     assert api.settings.playback.cycle
@@ -159,11 +165,11 @@ async def test_control(hass: HomeAssistant, server: TestServer) -> None:
     assert hass.states.get(SPEED).state == "unavailable"  # this effect has no speed
     assert api.engine.viewers == 0
 
-    await call(hass, "turn_on", "switch.led_3d_effects_react_to_music")
+    await call(hass, "turn_on", "switch.christmas_tree_react_to_music")
     assert api.settings.music.react
 
     # A preset that is saved in the app appears by itself
-    preset = "select.led_3d_effects_preset"
+    preset = "select.christmas_tree_preset"
     assert hass.states.get(preset).attributes["options"] == []
     body = {"presets": [api.settings.preset("Calm").model_dump()]}
     await patch_addon(hass, server, body)
@@ -174,7 +180,7 @@ async def test_control(hass: HomeAssistant, server: TestServer) -> None:
     assert hass.states.get(preset).state == "Calm"
     assert api.settings.playback.effect == "solid"
 
-    pressed = "button.led_3d_effects_rocket"
+    pressed = "button.christmas_tree_rocket"
     await call(hass, "press", pressed)
     await eventually(lambda: coordinator.data["status"]["trigger"] == "rocket")
 

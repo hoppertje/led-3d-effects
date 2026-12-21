@@ -49,9 +49,11 @@ The **LED 3D Effects** integration adds the tree to Home Assistant, for dashboar
 2. Restart Home Assistant.
 3. Go to Settings → Devices & services. The tree appears under Discovered; choose **Add**. If it doesn't, use **Add integration** and enter the details from the app: Settings → Home Assistant integration.
 
+   Enter a name for your lights, such as "Christmas tree". The entity IDs follow from it: `light.christmas_tree`, `button.christmas_tree_rocket`.
+
 | Entity | What it does |
 |---|---|
-| Light **LED 3D Effects** | On and off, brightness, effect |
+| Light, with the name you chose | On and off, brightness, effect |
 | Select **Preset** | Choose a preset that you saved in the app |
 | Switch **Cycle effects** | Go through the effects automatically |
 | Switch **React to music** | Let every effect follow the music |
@@ -68,7 +70,7 @@ Example: turn on the tree at sunset, and fire a rocket when the doorbell rings (
       event: sunset
   actions:
     - action: light.turn_on
-      target: { entity_id: light.led_3d_effects }
+      target: { entity_id: light.christmas_tree }
       data: { effect: Candy cane, brightness_pct: 60 }
 
 - alias: Rocket when the doorbell rings
@@ -78,7 +80,7 @@ Example: turn on the tree at sunset, and fire a rocket when the doorbell rings (
       to: "on"
   actions:
     - action: button.press
-      target: { entity_id: button.led_3d_effects_rocket }
+      target: { entity_id: button.christmas_tree_rocket }
 ```
 
 ## If the tree looks wrong

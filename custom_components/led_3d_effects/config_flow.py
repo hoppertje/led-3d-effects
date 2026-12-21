@@ -7,14 +7,14 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_HOST, CONF_PORT, CONF_TOKEN
+from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT, CONF_TOKEN
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
 from .api import ApiError, AuthError, Led3dClient
 from .const import DEFAULT_PORT, DOMAIN
 
-TITLE = "LED 3D Effects"
+KEYS = (CONF_HOST, CONF_PORT, CONF_TOKEN)
 
 
 class Led3dConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -38,13 +38,17 @@ class Led3dConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             self._async_abort_entries_match({CONF_HOST: user_input[CONF_HOST]})
-            instance, errors = await self._check(user_input)
+            data = {key: user_input[key] for key in KEYS}
+            instance, errors = await self._check(data)
+            if not (name := user_input[CONF_NAME].strip()):
+                errors[CONF_NAME] = "name_required"
             if not errors:
                 await self.async_set_unique_id(instance)
-                self._abort_if_unique_id_configured(updates=user_input)
-                return self.async_create_entry(title=TITLE, data=user_input)
+                self._abort_if_unique_id_configured(updates=data)
+                return self.async_create_entry(title=name, data=data)
         schema = vol.Schema(
             {
+                vol.Required(CONF_NAME): str,
                 vol.Required(CONF_HOST): str,
                 vol.Required(CONF_PORT, default=DEFAULT_PORT): int,
                 vol.Required(CONF_TOKEN): str,
@@ -58,7 +62,7 @@ class Led3dConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_hassio(self, discovery_info: HassioServiceInfo) -> ConfigFlowResult:
         config = discovery_info.config
-        self._discovered = {key: config[key] for key in (CONF_HOST, CONF_PORT, CONF_TOKEN)}
+        self._discovered = {key: config[key] for key in KEYS}
         # Home Assistant removes the entry with this id when the add-on is uninstalled
         await self.async_set_unique_id(discovery_info.uuid)
         self._abort_if_unique_id_configured(updates=self._discovered)
@@ -71,10 +75,17 @@ class Led3dConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             _, errors = await self._check(self._discovered)
+            if not (name := user_input[CONF_NAME].strip()):
+                errors[CONF_NAME] = "name_required"
             if not errors:
-                return self.async_create_entry(title=TITLE, data=self._discovered)
-        self._set_confirm_only()
-        return self.async_show_form(step_id="hassio_confirm", errors=errors)
+                return self.async_create_entry(title=name, data=self._discovered)
+        return self.async_show_form(
+            step_id="hassio_confirm",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_NAME): str}), user_input
+            ),
+            errors=errors,
+        )
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         return await self.async_step_reauth_confirm()

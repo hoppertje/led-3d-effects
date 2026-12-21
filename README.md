@@ -35,7 +35,7 @@ This needs [HACS](https://hacs.xyz).
 
 Or by hand: in HACS, choose ⋮ → **Custom repositories** and add the same address with the type **Integration**.
 
-Download it, restart Home Assistant, and go to Settings → Devices & services. Your lights appear there under **Discovered**.
+Download it, restart Home Assistant, and go to Settings → Devices & services. Your lights appear there under **Discovered**. Give them a name, such as "Christmas tree"; the light is then `light.christmas_tree`.
 
 ## More
 

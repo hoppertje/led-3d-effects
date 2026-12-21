@@ -4,11 +4,14 @@
       "user": {
         "title": "Connect to the LED 3D Effects add-on",
         "description": "You find these details in the add-on, under Settings, Home Assistant integration.",
-        "data": { "host": "Host", "port": "Port", "token": "Token" }
+        "data": { "name": "Name of your lights", "host": "Host", "port": "Port", "token": "Token" },
+        "data_description": { "name": "For example Christmas tree. The entity IDs follow from it, such as light.christmas_tree." }
       },
       "hassio_confirm": {
         "title": "LED 3D Effects",
-        "description": "Do you want to control your lights from Home Assistant, through the LED 3D Effects add-on?"
+        "description": "Do you want to control your lights from Home Assistant, through the LED 3D Effects add-on?",
+        "data": { "name": "Name of your lights" },
+        "data_description": { "name": "For example Christmas tree. The entity IDs follow from it, such as light.christmas_tree." }
       },
       "reauth_confirm": {
         "title": "New token needed",
@@ -18,7 +21,8 @@
     },
     "error": {
       "cannot_connect": "Cannot connect to the add-on. Check that it is running.",
-      "invalid_auth": "The add-on does not accept this token."
+      "invalid_auth": "The add-on does not accept this token.",
+      "name_required": "Enter a name."
     },
     "abort": {
       "already_configured": "The add-on is already set up.",

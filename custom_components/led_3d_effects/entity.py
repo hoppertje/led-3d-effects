@@ -16,12 +16,13 @@ class Led3dEntity(CoordinatorEntity[Led3dCoordinator]):
 
     def __init__(self, coordinator: Led3dCoordinator, key: str) -> None:
         super().__init__(coordinator)
-        entry_id = coordinator.config_entry.entry_id
+        entry = coordinator.config_entry
+        entry_id = entry.entry_id
         self._attr_unique_id = f"{entry_id}_{key}"
         self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
-            name="LED 3D Effects",
+            name=entry.title,  # chosen by the user; the entity IDs follow from it
             sw_version=coordinator.data["version"],
             entry_type=DeviceEntryType.SERVICE,
         )

@@ -2,7 +2,8 @@
 
 ## 0.5.0
 
-- New name: LED 3D Effects, before this MariMapper WLED. Home Assistant sees it as a new add-on and a new integration, so settings are not taken over and the entity IDs change, such as `light.led_3d_effects`. If you used the old version, note your settings, remove the old add-on and integration, install the new ones and upload your CSV again.
+- New name: LED 3D Effects, before this MariMapper WLED. Home Assistant sees it as a new add-on and a new integration, so settings are not taken over and the entity IDs change. If you used the old version, note your settings, remove the old add-on and integration, install the new ones and upload your CSV again.
+- The integration asks for a name for your lights, such as "Christmas tree". The entity IDs follow from it: `light.christmas_tree`.
 
 ## 0.4.1
 
