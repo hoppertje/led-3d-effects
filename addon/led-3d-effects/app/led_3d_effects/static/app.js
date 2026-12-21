@@ -151,7 +151,7 @@ function render() {
   if (firstRender) {
     firstRender = false;
     $("app").classList.remove("loading");
-    $("settings").open = !s.wled.host;
+    $("settings").open = !s.wled.host || !s.wled.name;
   }
 
   const key = JSON.stringify(state.effects);
@@ -383,12 +383,17 @@ let hostDirty = false;
 
 function renderSettings(s) {
   const host = $("host");
-  if (hostDirty && state.settings.wled.host === cleanHost(host.value)) {
+  const name = $("name");
+  const saved = state.settings.wled;
+  if (hostDirty && saved.host === cleanHost(host.value) && saved.name === name.value.trim()) {
     hostDirty = false;
     if (hostSaving) hostResult("Saved.", "ok");
     hostSaving = false;
   }
-  if (!hostDirty) setValue(host, state.settings.wled.host);
+  if (!hostDirty) {
+    setValue(host, saved.host);
+    setValue(name, saved.name);
+  }
   $("host-save").disabled = !hostDirty;
   $("host-test").disabled = testing || !cleanHost(host.value);
 
@@ -546,7 +551,7 @@ onNumber($("map-count"), value => change({ map: { led_count: value } }));
 $("map-up").addEventListener("change", e => change({ map: { up: e.target.value } }));
 $("map-flip").addEventListener("change", e => change({ map: { flip: e.target.checked } }));
 
-// WLED address
+// WLED name and address
 let testing = false;
 let hostSaving = false;
 const cleanHost = text => text.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
@@ -556,7 +561,7 @@ function hostResult(text, kind = "") {
   showIn($("host-result"), text);
 }
 
-$("host").addEventListener("input", () => {
+for (const id of ["name", "host"]) $(id).addEventListener("input", () => {
   hostDirty = true;
   hostSaving = false;
   hostResult("");
@@ -566,8 +571,14 @@ $("host-form").addEventListener("submit", e => {
   e.preventDefault();
   if (!state || !hostDirty) return;
   $("host").value = cleanHost($("host").value);
+  $("name").value = $("name").value.trim();
+  if (!$("name").value) {
+    hostResult("Enter a name for your lights, such as Christmas tree.", "bad");
+    $("name").focus();
+    return;
+  }
   hostSaving = true;
-  change({ wled: { host: $("host").value } });
+  change({ wled: { name: $("name").value, host: $("host").value } });
 });
 $("host-test").addEventListener("click", async () => {
   const host = cleanHost($("host").value);

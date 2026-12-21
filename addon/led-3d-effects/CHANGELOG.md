@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- You now enter the name of your lights in the app, under **Settings**, next to the WLED address. The integration is called LED 3D Effects, you add it only once, and your lights are a device in it. Another name in the app also renames the device; entity IDs stay the same.
+- **Add integration** finds the add-on by itself. Before, it always asked for the host, port and token.
+- The integration keeps working after you reinstall the add-on.
+- After updating, open the app and save a name. Until then, the integration shows no device.
+
 ## 0.5.0
 
 - New name: LED 3D Effects, before this MariMapper WLED. Home Assistant sees it as a new add-on and a new integration, so settings are not taken over and the entity IDs change. If you used the old version, note your settings, remove the old add-on and integration, install the new ones and upload your CSV again.

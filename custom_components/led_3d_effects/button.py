@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import Led3dConfigEntry, Led3dCoordinator
-from .entity import Led3dEntity
+from .entity import Led3dEntity, async_add_device_entities
 
 
 async def async_setup_entry(
@@ -17,9 +17,11 @@ async def async_setup_entry(
     entry: Led3dConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    triggers = coordinator.data["triggers"]
-    async_add_entities(TriggerButton(coordinator, trigger) for trigger in triggers)
+    async_add_device_entities(
+        entry,
+        async_add_entities,
+        lambda c: [TriggerButton(c, trigger) for trigger in c.data["triggers"]],
+    )
 
 
 class TriggerButton(Led3dEntity, ButtonEntity):

@@ -37,6 +37,7 @@ async def announce(token: str) -> None:
                 session.post(f"{url}/discovery", json=message) as reply,
             ):
                 if reply.status == 200:
+                    log.info("Announced the add-on to Home Assistant")
                     return
                 error = f"HTTP {reply.status}"
         except (aiohttp.ClientError, TimeoutError, OSError) as err:

@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import Led3dConfigEntry
-from .entity import Led3dEntity
+from .entity import Led3dEntity, async_add_device_entities
 
 
 async def async_setup_entry(
@@ -15,7 +15,7 @@ async def async_setup_entry(
     entry: Led3dConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    async_add_entities([PresetSelect(entry.runtime_data, "preset")])
+    async_add_device_entities(entry, async_add_entities, lambda c: [PresetSelect(c, "preset")])
 
 
 class PresetSelect(Led3dEntity, SelectEntity):
