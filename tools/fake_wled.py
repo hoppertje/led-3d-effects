@@ -1,6 +1,6 @@
 """A pretend WLED controller for development: checks and reports the DDP stream.
 
-Usage: python tools/fake_wled.py [--leds 447] [--http-port 8081] [--seconds N]
+Usage: python tools/fake_wled.py [--leds 500] [--http-port 8081] [--seconds N]
 
 Listens for DDP on UDP 4048 and answers GET /json/info. In the app, use the address
 127.0.0.1 and start the add-on with L3D_WLED_HTTP_PORT=8081 (`make dev` does this).
@@ -53,7 +53,7 @@ def check_packet(data: bytes, expected_offset: int) -> tuple[str | None, int, bo
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--leds", type=int, default=447)
+    parser.add_argument("--leds", type=int, default=500)
     parser.add_argument("--http-port", type=int, default=8081)
     parser.add_argument("--seconds", type=float, help="stop after this time")
     args = parser.parse_args()

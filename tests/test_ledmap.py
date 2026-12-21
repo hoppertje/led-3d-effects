@@ -12,7 +12,7 @@ ROWS = "0,0,0,0\n1,1,5,0\n3,3,15,1\n4,0,20,1\n"
 
 def test_sample() -> None:
     m = LedMap.from_marimapper(SAMPLE)
-    assert (m.count, int(m.known.sum()), m.up) == (447, 252, "y")
+    assert (m.count, int(m.known.sum()), m.up) == (500, 475, "y")
     assert np.isfinite(m.xyz).all()
     assert m.aspect > 0.5
 

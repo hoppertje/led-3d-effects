@@ -75,7 +75,7 @@ def run(image: str, port: int) -> None:
             require(len(request(f"{url}/{asset}")) > 100, f"{asset} is served")
         state = json.loads(request(f"{url}/api/map?name=tree.csv", "POST", SAMPLE.read_bytes()))
         count = state["map"]["count"]
-        require(count == 447, "map with 447 LEDs uploaded")
+        require(count == 500, "map with 500 LEDs uploaded")
         docker("restart", "-t", "10", name)
         require(wait_for_state(url, 40)["map"]["count"] == count, "map is kept after a restart")
         docker("stop", "-t", "10", name)

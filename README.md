@@ -13,7 +13,7 @@
 
 - Home Assistant with add-ons (called apps in newer versions), on a 64-bit PC or Raspberry Pi (amd64 or aarch64).
 - Lights controlled by [WLED](https://kno.wled.ge), in the same network.
-- A 3D scan of your LEDs: the 3D CSV made by [MariMapper](https://github.com/TheMariday/marimapper) with a webcam. To look around first, use [sample_tree.csv](sample_tree.csv).
+- A 3D scan of your LEDs: the 3D CSV made by [MariMapper](https://github.com/TheMariday/marimapper) with a webcam. No scan yet? Try the app with [sample_tree.csv](sample_tree.csv), a generated tree.
 
 ## Install
 

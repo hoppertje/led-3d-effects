@@ -85,7 +85,7 @@ All URLs in the frontend are **relative** (`api/state`, not `/api/state`), becau
 ```json
 {
   "version": "0.1.0",
-  "map": {"id": "<opaque>", "name": "tree.csv", "count": 447, "found": 252, "missing": 195, "up": "y"},
+  "map": {"id": "<opaque>", "name": "tree.csv", "count": 500, "found": 475, "missing": 25, "up": "y"},
   "settings": {
     "wled": {"host": "", "port": 4048},
     "output": {"enabled": false, "brightness": 0.6, "gamma": 2.2, "fps": 40},
@@ -148,7 +148,7 @@ add-on ──POST http://supervisor/discovery──> HA offers to set up the int
 | The Alpine image needs numpy wheels for musl | Check that wheels exist for both architectures before pinning |
 | `.local` host names may not resolve in a container | Recommend a fixed IP address; the Test button shows problems at once |
 | WLED and the add-on both apply gamma | Gamma is a setting; 1 turns it off |
-| Many LEDs missing from the scan (195 of 447 in the sample) | Interpolate along the string, as the script does; the view marks them |
+| LEDs missing from the scan (25 of 500 in the sample; real scans can miss many more) | Interpolate along the string, as the script does; the view marks them |
 | The development PC has no WSL, so Docker does not run there | The smoke test runs in CI on every pull request |
 | Swapping two axes mirrors the tree | Axes are reordered cyclically and flip is a half turn; a test guards this |
 | CRLF line endings break the s6 scripts when working on Windows | `.gitattributes` forces LF |
