@@ -4,9 +4,13 @@ import asyncio
 import socket
 from collections.abc import AsyncIterator, Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
+from unittest.mock import AsyncMock
+from uuid import uuid4
 
 import pytest
+from aiohasupervisor import SupervisorError
 from aiohttp.test_utils import TestServer
 from homeassistant.config_entries import SOURCE_HASSIO, SOURCE_REAUTH, SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -84,7 +88,9 @@ async def eventually(check: Callable[[], bool]) -> None:
 
 
 async def add(hass: HomeAssistant, server: TestServer) -> MockConfigEntry:
-    entry = MockConfigEntry(domain=DOMAIN, title="Christmas tree", data=details(server))
+    wled = {"name": "Christmas tree", "host": "127.0.0.1", "port": 9}
+    await patch_addon(hass, server, {"wled": wled})
+    entry = MockConfigEntry(domain=DOMAIN, title="LED 3D Effects", data=details(server))
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     return entry
@@ -95,37 +101,86 @@ async def call(hass: HomeAssistant, service: str, entity: str, **data: Any) -> N
     await hass.services.async_call(domain, service, {"entity_id": entity, **data}, blocking=True)
 
 
+async def discover(hass: HomeAssistant, config: dict[str, Any], uuid: str) -> dict[str, Any]:
+    info = HassioServiceInfo({**config, "addon": "x"}, "LED 3D Effects", "x", uuid)
+    return await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_HASSIO}, data=info
+    )
+
+
 async def test_discovery(hass: HomeAssistant, server: TestServer) -> None:
-    info = HassioServiceInfo({**details(server), "addon": "x"}, "LED 3D Effects", "x", "uuid1")
-    flow = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_HASSIO}, data=info
-    )
+    flow = await discover(hass, details(server), "uuid1")
     assert (flow["type"], flow["step_id"]) == (FlowResultType.FORM, "hassio_confirm")
-    empty = await hass.config_entries.flow.async_configure(flow["flow_id"], {"name": " "})
-    assert empty["errors"] == {"name": "name_required"}
-    done = await hass.config_entries.flow.async_configure(flow["flow_id"], {"name": "My house"})
+    done = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
     assert done["type"] is FlowResultType.CREATE_ENTRY
-    assert (done["title"], done["data"]) == ("My house", details(server))
+    assert (done["title"], done["data"]) == ("LED 3D Effects", details(server))
     await hass.async_block_till_done()
-    assert hass.states.get("light.my_house")
-    assert hass.states.get("button.my_house_rocket")
+    entry = done["result"]
+    assert entry.state is ConfigEntryState.LOADED  # no name, address or map is needed
+
+    # The device appears when it gets a name and an address in the app
+    await patch_addon(hass, server, {"wled": {"name": "My house"}})
+    await eventually(lambda: entry.runtime_data.data["settings"]["wled"]["name"] == "My house")
+    assert not hass.states.async_all("light")
+    await patch_addon(hass, server, {"wled": {"host": "127.0.0.1"}})
+    await eventually(lambda: hass.states.get("light.my_house") is not None)
+    await eventually(lambda: hass.states.get("button.my_house_rocket") is not None)
+
+    # Another name in the app renames the device, but keeps the entity IDs
+    await patch_addon(hass, server, {"wled": {"name": "Garden"}})
+    await eventually(lambda: hass.states.get("light.my_house").name == "Garden")
+    assert len(hass.states.async_all("light")) == 1
+
     # The add-on announces itself at every start
-    again = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_HASSIO}, data=info
-    )
+    again = await discover(hass, details(server), "uuid1")
     assert again["reason"] == "already_configured"
+    # After a reinstall it has another token and id
+    entry_data = {**details(server), "token": "new"}
+    again = await discover(hass, entry_data, "uuid2")
+    assert again["reason"] == "already_configured"
+    assert (entry.data, entry.unique_id) == (entry_data, "uuid2")
+    await hass.async_block_till_done()
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 1
+    await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_add_integration_finds_the_addon(
+    hass: HomeAssistant, server: TestServer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    other = SimpleNamespace(service="mqtt", config={}, uuid=uuid4())
+    ours = SimpleNamespace(service=DOMAIN, config=details(server), uuid=uuid4())
+    listing = AsyncMock(return_value=[other, ours])
+    supervisor = SimpleNamespace(discovery=SimpleNamespace(list=listing))
+    monkeypatch.setattr("custom_components.led_3d_effects.config_flow.is_hassio", lambda _: True)
+    monkeypatch.setattr(
+        "homeassistant.components.hassio.get_supervisor_client", lambda _: supervisor
+    )
+    waiting = await discover(hass, details(server), ours.uuid.hex)
+    assert waiting["type"] is FlowResultType.FORM
+    done = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+    assert (done["data"], done["result"].unique_id) == (details(server), ours.uuid.hex)
+    await hass.async_block_till_done()
+    assert not hass.config_entries.flow.async_progress()  # no longer under Discovered
+    again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert again["reason"] == "single_instance_allowed"
     await hass.config_entries.async_unload(done["result"].entry_id)
+
+    # The add-on is not running, or the Supervisor doesn't answer
+    await hass.config_entries.async_remove(done["result"].entry_id)
+    for listing.return_value, listing.side_effect in (([other], None), (None, SupervisorError)):
+        flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        assert (flow["type"], flow["errors"]) == (FlowResultType.FORM, {})
 
 
 async def test_manual_setup(hass: HomeAssistant, server: TestServer) -> None:
     flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    good = {"name": "Christmas tree", **details(server)}
+    good = details(server)
     for wrong, error in (({"token": "no"}, "invalid_auth"), ({"port": 1}, "cannot_connect")):
         flow = await hass.config_entries.flow.async_configure(flow["flow_id"], {**good, **wrong})
         assert flow["errors"] == {"base": error}
     done = await hass.config_entries.flow.async_configure(flow["flow_id"], good)
     assert done["type"] is FlowResultType.CREATE_ENTRY
-    assert (done["title"], done["data"]) == ("Christmas tree", details(server))
     await hass.config_entries.async_unload(done["result"].entry_id)
 
 
@@ -139,10 +194,8 @@ async def test_control(hass: HomeAssistant, server: TestServer) -> None:
     with pytest.raises(HomeAssistantError, match="CSV"):
         await call(hass, "turn_on", LIGHT)
     await upload(hass, server)
-    await patch_addon(hass, server, {"wled": {"host": "127.0.0.1", "port": 9}})
     coordinator = entry.runtime_data
-    await eventually(lambda: bool(coordinator.data["map"] and coordinator.data["settings"]["wled"]))
-    await eventually(lambda: coordinator.data["settings"]["wled"]["host"] == "127.0.0.1")
+    await eventually(lambda: coordinator.data["map"] is not None)
 
     await call(hass, "turn_on", LIGHT, brightness=128, effect="Candy cane")
     state = hass.states.get(LIGHT)

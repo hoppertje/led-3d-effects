@@ -117,6 +117,11 @@
         <form id="host-form" novalidate>
           <h3>WLED</h3>
           <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" placeholder="Christmas tree" maxlength="50" autocomplete="off" aria-describedby="name-hint host-result">
+          </div>
+          <p id="name-hint" class="hint">Your lights get this name in Home Assistant. The entity IDs follow from it, such as light.christmas_tree.</p>
+          <div class="field">
             <label for="host">Address</label>
             <input type="text" id="host" placeholder="192.168.1.50" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" aria-describedby="host-hint host-result">
           </div>
@@ -177,7 +182,7 @@
         <p id="map-error" class="error" role="alert" hidden></p>
         <details id="integration" class="integration">
           <summary>Home Assistant integration</summary>
-          <p class="hint">Home Assistant finds this add-on by itself. If it doesn't, add the LED 3D Effects integration and enter these details.</p>
+          <p class="hint">Home Assistant finds this add-on by itself. If it doesn't, add the LED 3D Effects integration; you only need these details if it asks for them.</p>
           <dl id="integration-details"></dl>
         </details>
         <p id="version" class="hint"></p>

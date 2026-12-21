@@ -7,7 +7,7 @@ Streams 3D light effects to a tree with WLED. It uses the position of every LED,
 1. Install and start the add-on. Turn on **Start on boot** and, if you like, **Show in sidebar**.
 2. Open **LED 3D Effects** from the sidebar.
 3. Upload your MariMapper **3D** CSV (header `index,x,y,z,…`). You do this once: the add-on keeps the file across restarts, updates and backups.
-4. Under **Settings**, enter the address of your WLED controller and press **Test**. Use its IP address and give it a fixed one in your router; names ending in `.local` may not work from an add-on.
+4. Under **Settings**, enter a name for your lights, such as "Christmas tree", and the address of your WLED controller. Press **Test**, then **Save**. Use its IP address and give it a fixed one in your router; names ending in `.local` may not work from an add-on.
 5. Turn on **Send to WLED** and choose an effect.
 
 The Configuration tab in Home Assistant is empty on purpose. All settings are in the app.
@@ -47,13 +47,13 @@ The **LED 3D Effects** integration adds the tree to Home Assistant, for dashboar
 
 1. In HACS, choose ⋮ → **Custom repositories**, add `https://github.com/hoppertje/led-3d-effects` with the type **Integration**, and download it. Without HACS, copy the folder `custom_components/led_3d_effects` from that repository to `custom_components` in your Home Assistant configuration folder.
 2. Restart Home Assistant.
-3. Go to Settings → Devices & services. The tree appears under Discovered; choose **Add**. If it doesn't, use **Add integration** and enter the details from the app: Settings → Home Assistant integration.
+3. Go to Settings → Devices & services. Choose **Add** next to LED 3D Effects under Discovered. You can also use **Add integration** and search for LED 3D Effects: it finds the add-on by itself, if that is running.
 
-   Enter a name for your lights, such as "Christmas tree". The entity IDs follow from it: `light.christmas_tree`, `button.christmas_tree_rocket`.
+   Your lights appear as a device when you have saved their name and address in the app. You don't need a map for this, only for turning them on. The entity IDs follow from the name: `light.christmas_tree`, `button.christmas_tree_rocket`. If you change the name later, the entity IDs stay the same, so your automations keep working.
 
 | Entity | What it does |
 |---|---|
-| Light, with the name you chose | On and off, brightness, effect |
+| Light, with the name of your lights | On and off, brightness, effect |
 | Select **Preset** | Choose a preset that you saved in the app |
 | Switch **Cycle effects** | Go through the effects automatically |
 | Switch **React to music** | Let every effect follow the music |
@@ -101,6 +101,12 @@ Choose the effect **Height test**: the bottom should be red and the top blue.
 - The add-on sends DDP to UDP port 4048. Home Assistant must be able to reach WLED on that port.
 
 When you turn off **Send to WLED**, WLED returns to its own effect after a few seconds.
+
+## If the integration doesn't connect
+
+- Check that the add-on is running. Its log should say "Announced the add-on to Home Assistant".
+- If the integration asks for a host, port and token, it did not find the add-on. Start the add-on and try again, or copy the details from the app: Settings → Home Assistant integration.
+- If the integration is there but has no device, save a name and an address under **Settings** in the app.
 
 ## Data
 

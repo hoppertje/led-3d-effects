@@ -35,6 +35,13 @@ class Led3dCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, always_update=False)
         self.client = client
 
+    @property
+    def device_name(self) -> str:
+        """The name of the WLED device, or empty until it is set up in the app."""
+        wled = self.data["settings"]["wled"]
+        name: str = wled.get("name", "")  # absent until the add-on is updated to 0.6.0 too
+        return name if wled["host"] else ""
+
     async def _async_update_data(self) -> dict[str, Any]:
         try:
             return _without_fps(await self.client.state())

@@ -62,8 +62,14 @@ class _Model(BaseModel):
 
 
 class WledSettings(_Model):
+    name: str = Field("", max_length=50)  # the name of the device in Home Assistant
     host: str = ""
     port: int = Field(4048, ge=1, le=65535)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, value: str) -> str:
+        return value.strip()
 
     @field_validator("host")
     @classmethod

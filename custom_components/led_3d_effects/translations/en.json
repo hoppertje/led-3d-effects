@@ -3,41 +3,56 @@
     "step": {
       "user": {
         "title": "Connect to the LED 3D Effects add-on",
-        "description": "You find these details in the add-on, under Settings, Home Assistant integration.",
-        "data": { "name": "Name of your lights", "host": "Host", "port": "Port", "token": "Token" },
-        "data_description": { "name": "For example Christmas tree. The entity IDs follow from it, such as light.christmas_tree." }
+        "description": "The add-on was not found. Check that it is installed and started, then try again. Or enter its details: you find them in the add-on, under Settings, Home Assistant integration.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "Token"
+        }
       },
       "hassio_confirm": {
         "title": "LED 3D Effects",
-        "description": "Do you want to control your lights from Home Assistant, through the LED 3D Effects add-on?",
-        "data": { "name": "Name of your lights" },
-        "data_description": { "name": "For example Christmas tree. The entity IDs follow from it, such as light.christmas_tree." }
+        "description": "Do you want to control your lights from Home Assistant, through the LED 3D Effects add-on?"
       },
       "reauth_confirm": {
         "title": "New token needed",
         "description": "The add-on no longer accepts the token. Copy the new one from the add-on, under Settings, Home Assistant integration.",
-        "data": { "token": "Token" }
+        "data": {
+          "token": "Token"
+        }
       }
     },
     "error": {
       "cannot_connect": "Cannot connect to the add-on. Check that it is running.",
-      "invalid_auth": "The add-on does not accept this token.",
-      "name_required": "Enter a name."
+      "invalid_auth": "The add-on does not accept this token."
     },
     "abort": {
       "already_configured": "The add-on is already set up.",
-      "reauth_successful": "The new token works."
+      "reauth_successful": "The new token works.",
+      "single_instance_allowed": "LED 3D Effects is already set up. Your lights are in the add-on."
     }
   },
   "entity": {
     "number": {
-      "slice_height": { "name": "Slice height" },
-      "speed": { "name": "Effect speed" }
+      "slice_height": {
+        "name": "Slice height"
+      },
+      "speed": {
+        "name": "Effect speed"
+      }
     },
-    "select": { "preset": { "name": "Preset" } },
+    "select": {
+      "preset": {
+        "name": "Preset"
+      }
+    },
     "switch": {
-      "cycle": { "name": "Cycle effects" },
-      "music": { "name": "React to music" }
+      "cycle": {
+        "name": "Cycle effects"
+      },
+      "music": {
+        "name": "React to music"
+      }
     }
   }
 }

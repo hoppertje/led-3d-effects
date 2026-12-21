@@ -9,9 +9,13 @@ from led_3d_effects.store import Settings, SettingsError, Store, apply_patch
 
 def test_patch_merges_and_persists(tmp_path: Path) -> None:
     changed = apply_patch(
-        Settings(), {"wled": {"host": " tree.local "}, "params": {"slice": {"height": 0.2}}}
+        Settings(),
+        {
+            "wled": {"name": " My tree ", "host": " tree.local "},
+            "params": {"slice": {"height": 0.2}},
+        },
     )
-    assert changed.wled.host == "tree.local"
+    assert (changed.wled.name, changed.wled.host) == ("My tree", "tree.local")
     assert changed.wled.port == 4048
     assert changed.params["slice"] == {"height": 0.2, "width": 0.06, "color": "#ffffff"}
     Store(tmp_path).save_settings(changed)
@@ -26,6 +30,7 @@ def test_patch_merges_and_persists(tmp_path: Path) -> None:
         {"wled": None},
         {"wled": {"host": "http://x/"}},
         {"wled": {"host": "a..b"}},
+        {"wled": {"name": "x" * 51}},
         {"wled": {"host": "x:80"}},
         {"output": {"brightness": 1.1}},
         {"output": {"fps": 61}},

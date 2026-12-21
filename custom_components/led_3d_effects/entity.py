@@ -2,13 +2,38 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from typing import Any
 
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from homeassistant.core import callback
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import Led3dCoordinator
+from .coordinator import Led3dConfigEntry, Led3dCoordinator
+
+
+@callback
+def async_add_device_entities(
+    entry: Led3dConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    create: Callable[[Led3dCoordinator], Iterable[Entity]],
+) -> None:
+    """Add the entities once the WLED device has a name, as their IDs follow from it."""
+    coordinator = entry.runtime_data
+    added = False
+
+    @callback
+    def check() -> None:
+        nonlocal added
+        if not added and coordinator.device_name:
+            added = True
+            async_add_entities(create(coordinator))
+
+    entry.async_on_unload(coordinator.async_add_listener(check))
+    check()
 
 
 class Led3dEntity(CoordinatorEntity[Led3dCoordinator]):
@@ -22,9 +47,8 @@ class Led3dEntity(CoordinatorEntity[Led3dCoordinator]):
         self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
-            name=entry.title,  # chosen by the user; the entity IDs follow from it
-            sw_version=coordinator.data["version"],
-            entry_type=DeviceEntryType.SERVICE,
+            name=coordinator.device_name,
+            manufacturer="WLED",
         )
 
     @property

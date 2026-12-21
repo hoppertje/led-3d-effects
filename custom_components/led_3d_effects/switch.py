@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import Led3dConfigEntry
-from .entity import Led3dEntity
+from .entity import Led3dEntity, async_add_device_entities
 
 
 async def async_setup_entry(
@@ -17,8 +17,9 @@ async def async_setup_entry(
     entry: Led3dConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    async_add_entities([CycleSwitch(coordinator, "cycle"), MusicSwitch(coordinator, "music")])
+    async_add_device_entities(
+        entry, async_add_entities, lambda c: [CycleSwitch(c, "cycle"), MusicSwitch(c, "music")]
+    )
 
 
 class CycleSwitch(Led3dEntity, SwitchEntity):

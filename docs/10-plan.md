@@ -87,7 +87,7 @@ All URLs in the frontend are **relative** (`api/state`, not `/api/state`), becau
   "version": "0.1.0",
   "map": {"id": "<opaque>", "name": "tree.csv", "count": 500, "found": 475, "missing": 25, "up": "y"},
   "settings": {
-    "wled": {"host": "", "port": 4048},
+    "wled": {"name": "", "host": "", "port": 4048},
     "output": {"enabled": false, "brightness": 0.6, "gamma": 2.2, "fps": 40},
     "map": {"up": "auto", "flip": false, "led_count": null},
     "playback": {"effect": "rainbow_spin", "cycle": false, "duration": 30, "cycle_effects": ["rainbow_spin", "…"]},
@@ -133,6 +133,7 @@ add-on ──POST http://supervisor/discovery──> HA offers to set up the int
 ```
 
 - **Access:** requests to `api/…` with `Authorization: Bearer <token>` are accepted besides the Ingress proxy. The token is made once and kept in `/data/token`. The integration gets it through discovery, or by hand from `GET api/integration` (shown in the app).
+- **One entry, a device per WLED** (0.6.0): there is one config entry for the add-on. The device gets its name from `wled.name` and is added once a name and address are saved, because the entity IDs follow from the name. Without a discovery flow, **Add integration** asks the Supervisor for the details of the add-on.
 - **Updates are pushed:** the integration listens on `api/ws?frames=0`, which sends the state without frames. It doesn't count as a viewer, so the engine still sleeps when idle.
 - **State** also has `instance` (a stable id of the installation), `triggers` and `status.trigger`.
 - **Triggers:** `POST api/trigger` with `{"name": "rocket", "color": "#ff0000"}` (colour optional) plays an effect once over the running one. When the output is off, the trigger is still sent to WLED, after which the output stops again.

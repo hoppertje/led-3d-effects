@@ -16,7 +16,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import Led3dConfigEntry, Led3dCoordinator
-from .entity import Led3dEntity
+from .entity import Led3dEntity, async_add_device_entities
 
 
 async def async_setup_entry(
@@ -24,7 +24,7 @@ async def async_setup_entry(
     entry: Led3dConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    async_add_entities([TreeLight(entry.runtime_data)])
+    async_add_device_entities(entry, async_add_entities, lambda c: [TreeLight(c)])
 
 
 class TreeLight(Led3dEntity, LightEntity):
