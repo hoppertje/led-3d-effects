@@ -1,0 +1,7 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Start the LED 3D Effects server. Settings and the map are stored in /data.
+# ==============================================================================
+bashio::log.info "Starting LED 3D Effects"
+exec python3 -m led_3d_effects

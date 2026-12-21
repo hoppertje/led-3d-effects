@@ -1,0 +1,39 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the LED 3D Effects add-on",
+        "description": "You find these details in the add-on, under Settings, Home Assistant integration.",
+        "data": { "host": "Host", "port": "Port", "token": "Token" }
+      },
+      "hassio_confirm": {
+        "title": "LED 3D Effects",
+        "description": "Do you want to control your lights from Home Assistant, through the LED 3D Effects add-on?"
+      },
+      "reauth_confirm": {
+        "title": "New token needed",
+        "description": "The add-on no longer accepts the token. Copy the new one from the add-on, under Settings, Home Assistant integration.",
+        "data": { "token": "Token" }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the add-on. Check that it is running.",
+      "invalid_auth": "The add-on does not accept this token."
+    },
+    "abort": {
+      "already_configured": "The add-on is already set up.",
+      "reauth_successful": "The new token works."
+    }
+  },
+  "entity": {
+    "number": {
+      "slice_height": { "name": "Slice height" },
+      "speed": { "name": "Effect speed" }
+    },
+    "select": { "preset": { "name": "Preset" } },
+    "switch": {
+      "cycle": { "name": "Cycle effects" },
+      "music": { "name": "React to music" }
+    }
+  }
+}

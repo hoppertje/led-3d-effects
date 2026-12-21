@@ -1,0 +1,23 @@
+# Tool settings only: the add-on is not installed as a package (see its Dockerfile).
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["addon/led-3d-effects/app", "."]
+extend-exclude = ["wled3d.py"]
+
+[tool.ruff.lint]
+isort.known-first-party = ["custom_components", "led_3d_effects"]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PTH", "N"]
+
+[tool.mypy]
+python_version = "3.14"
+files = ["addon/led-3d-effects/app", "tools"]
+mypy_path = "addon/led-3d-effects/app"
+explicit_package_bases = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["addon/led-3d-effects/app", "."]
+addopts = "-ra --strict-markers"

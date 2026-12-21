@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>LED 3D Effects</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports": {"three": "./vendor/three.module.js"}}</script>
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<main id="app" class="loading">
+
+  <section id="view" aria-label="Tree view">
+    <div id="tooltip" hidden></div>
+    <p id="view-message" class="view-message" hidden></p>
+
+    <div id="view-tools" class="view-tools" hidden>
+      <button type="button" id="reset-view">Reset view</button>
+      <button type="button" id="auto-rotate" aria-pressed="false">Auto-rotate</button>
+      <label class="check"><input type="checkbox" id="show-estimated"> Show estimated LEDs</label>
+    </div>
+    <p id="view-hint" class="view-hint" hidden></p>
+
+    <div id="drop" class="drop" hidden>
+      <div class="drop-card">
+        <h2>Upload your MariMapper 3D CSV</h2>
+        <p>This file holds the position of every LED in your tree. You only need to do this once: the add-on keeps it.</p>
+        <button type="button" id="choose-file" class="primary">Choose a file</button>
+        <p class="hint">or drop the file here</p>
+        <p id="drop-error" class="error" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="panel">
+    <header>
+      <h1>LED 3D Effects</h1>
+      <p id="status" class="status"><span id="status-dot" class="dot"></span><span id="status-text">Connecting</span></p>
+      <p id="stream-error" class="error" role="alert" hidden></p>
+      <div id="action-error" class="error dismissable" role="alert" hidden>
+        <span id="action-error-text"></span>
+        <button type="button" id="action-error-close">Dismiss</button>
+      </div>
+    </header>
+
+    <div id="controls">
+      <section class="card">
+        <button type="button" id="output" class="switch-row" role="switch" aria-checked="false" aria-describedby="output-note">
+          <span>Send to WLED</span><span class="switch" aria-hidden="true"></span>
+        </button>
+        <p id="output-note" class="hint"></p>
+        <div class="field brightness">
+          <label for="brightness">Brightness</label>
+          <output id="brightness-value" for="brightness"></output>
+          <input type="range" id="brightness" min="0" max="1" step="0.01">
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="preset-title">
+        <h2 id="preset-title">Presets</h2>
+        <div id="presets" class="effects"></div>
+        <form id="preset-form" class="preset-form">
+          <input type="text" id="preset-name" maxlength="40" placeholder="Name, such as Calm evening" aria-label="Name of the preset" autocomplete="off">
+          <button type="submit">Save</button>
+        </form>
+        <p class="hint">Saves the current effect, colours, speed and brightness. The same name replaces a preset.</p>
+        <button type="button" id="preset-delete" class="danger" hidden></button>
+      </section>
+
+      <section class="card" aria-labelledby="effect-title">
+        <h2 id="effect-title">Effect</h2>
+        <div id="effects" class="effects"></div>
+        <p id="effect-description" class="hint"></p>
+        <div id="params"></div>
+      </section>
+
+      <section class="card" aria-labelledby="trigger-title">
+        <h2 id="trigger-title">Trigger</h2>
+        <div id="triggers" class="effects"></div>
+        <p class="hint">Plays once over the current effect.</p>
+      </section>
+
+      <section class="card">
+        <button type="button" id="music" class="switch-row" role="switch" aria-checked="false" aria-describedby="music-status">
+          <span>React to music</span><span class="switch" aria-hidden="true"></span>
+        </button>
+        <p id="music-status" class="hint"></p>
+        <div class="field">
+          <label for="sensitivity">Sensitivity</label>
+          <output id="sensitivity-value" for="sensitivity"></output>
+          <input type="range" id="sensitivity" min="0.2" max="4" step="0.1">
+        </div>
+      </section>
+
+      <section class="card">
+        <button type="button" id="cycle" class="switch-row" role="switch" aria-checked="false">
+          <span>Cycle effects</span><span class="switch" aria-hidden="true"></span>
+        </button>
+        <div id="cycle-options" hidden>
+          <div class="field inline">
+            <label for="duration">Seconds per effect</label>
+            <input type="number" id="duration" min="3" max="3600" step="1" required inputmode="numeric">
+          </div>
+          <fieldset>
+            <legend>Effects in the cycle</legend>
+            <div id="cycle-effects" class="checks"></div>
+          </fieldset>
+        </div>
+      </section>
+
+      <details class="card" id="settings">
+        <summary>Settings</summary>
+
+        <form id="host-form" novalidate>
+          <h3>WLED</h3>
+          <div class="field">
+            <label for="host">Address</label>
+            <input type="text" id="host" placeholder="192.168.1.50" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" aria-describedby="host-hint host-result">
+          </div>
+          <div class="buttons">
+            <button type="button" id="host-test">Test</button>
+            <button type="submit" id="host-save">Save</button>
+          </div>
+          <p id="host-hint" class="hint">Use a fixed IP address. Names ending in .local may not work.</p>
+          <p id="host-result" class="result" role="status" hidden></p>
+        </form>
+
+        <h3>Output</h3>
+        <div class="field">
+          <label for="gamma">Gamma</label>
+          <output id="gamma-value" for="gamma"></output>
+          <input type="range" id="gamma" min="1" max="3" step="0.05" aria-describedby="gamma-hint">
+        </div>
+        <p id="gamma-hint" class="hint">Set to 1 if WLED already corrects gamma.</p>
+        <div class="field">
+          <label for="fps">Frames per second</label>
+          <output id="fps-value" for="fps"></output>
+          <input type="range" id="fps" min="5" max="60" step="1">
+        </div>
+
+        <div class="field">
+          <label for="transition">Transition</label>
+          <output id="transition-value" for="transition"></output>
+          <input type="range" id="transition" min="0" max="10" step="0.1" aria-describedby="transition-hint">
+        </div>
+        <p id="transition-hint" class="hint">Fades between effects, and when you turn the tree on or off.</p>
+
+        <label class="check"><input type="checkbox" id="fast-flashes" aria-describedby="fast-hint"> Allow fast flashing</label>
+        <p id="fast-hint" class="hint">Lets music and triggers flash as fast as they want. Without it, at most 3 times per second. Fast flashing can cause seizures in people with photosensitive epilepsy.</p>
+
+        <h3>LED map</h3>
+        <p id="map-info" class="map-info">No map uploaded.</p>
+        <div id="map-options">
+          <div class="field inline">
+            <label for="map-up">Up axis</label>
+            <select id="map-up">
+              <option value="auto">Automatic</option>
+              <option value="x">X</option>
+              <option value="y">Y</option>
+              <option value="z">Z</option>
+            </select>
+          </div>
+          <label class="check"><input type="checkbox" id="map-flip"> Flip upside down</label>
+          <div class="field inline">
+            <label for="map-count">LED count</label>
+            <input type="number" id="map-count" min="1" max="5000" step="1" placeholder="Automatic" inputmode="numeric" aria-describedby="count-hint">
+          </div>
+          <p id="count-hint" class="hint">Leave empty for automatic. Set it if the last LEDs of the string were not found.</p>
+          <div class="buttons">
+            <button type="button" id="map-replace">Replace map</button>
+            <button type="button" id="map-remove" class="danger">Remove map</button>
+          </div>
+        </div>
+        <p id="map-error" class="error" role="alert" hidden></p>
+        <details id="integration" class="integration">
+          <summary>Home Assistant integration</summary>
+          <p class="hint">Home Assistant finds this add-on by itself. If it doesn't, add the LED 3D Effects integration and enter these details.</p>
+          <dl id="integration-details"></dl>
+        </details>
+        <p id="version" class="hint"></p>
+      </details>
+    </div>
+  </div>
+</main>
+
+<input type="file" id="file" accept=".csv,text/csv" hidden aria-label="MariMapper 3D CSV">
+
+<dialog id="remove-dialog" aria-labelledby="remove-title">
+  <form method="dialog">
+    <h2 id="remove-title">Remove the LED map?</h2>
+    <p>The tree view and effects stop until you upload a CSV again. Other settings are kept.</p>
+    <div class="buttons">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="remove" class="danger">Remove map</button>
+    </div>
+  </form>
+</dialog>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

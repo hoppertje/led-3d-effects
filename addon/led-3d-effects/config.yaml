@@ -1,0 +1,20 @@
+name: LED 3D Effects
+version: "0.5.0"
+slug: led_3d_effects
+description: 3D light effects for WLED, using LED positions scanned with MariMapper
+url: "https://github.com/hoppertje/led-3d-effects"
+arch:
+  - amd64
+  - aarch64
+init: false
+ingress: true
+ingress_port: 8099
+panel_title: LED 3D Effects
+panel_icon: mdi:pine-tree
+panel_admin: false
+# Lets Home Assistant find the add-on for the LED 3D Effects integration
+discovery:
+  - led_3d_effects
+# Everything is configured in the app itself.
+options: {}
+schema: {}

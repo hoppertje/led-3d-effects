@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "button": { "trigger": { "default": "mdi:creation" } },
+    "light": { "tree": { "default": "mdi:pine-tree" } },
+    "number": {
+      "slice_height": { "default": "mdi:arrow-up-down" },
+      "speed": { "default": "mdi:speedometer" }
+    },
+    "select": { "preset": { "default": "mdi:palette" } },
+    "switch": {
+      "cycle": { "default": "mdi:shuffle-variant" },
+      "music": { "default": "mdi:music" }
+    }
+  }
+}

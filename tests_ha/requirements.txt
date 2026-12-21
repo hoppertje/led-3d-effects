@@ -1,0 +1,7 @@
+# Home Assistant itself plus its test tools; keep this out of the add-on's .venv
+pytest-homeassistant-custom-component==0.13.375
+numpy
+pydantic
+# The versions Home Assistant 2026.10.4 itself uses; the test tools break on newer ones
+habluetooth==7.1.2
+bluetooth-auto-recovery==1.6.4

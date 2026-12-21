@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-ha/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.playwright-cli/
+
+# Local runtime data (uploaded map, settings)
+.local/

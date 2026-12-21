@@ -1,0 +1,5 @@
+aiohttp==3.14.5
+# Keep numpy on 2.3: newer x86 wheels need an x86-64-v2 CPU, which older machines
+# and virtual machines with a basic CPU type (Proxmox kvm64) do not have.
+numpy==2.3.5
+pydantic==2.14.4
