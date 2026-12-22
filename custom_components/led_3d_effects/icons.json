@@ -1,5 +1,8 @@
 {
   "entity": {
+    "binary_sensor": {
+      "sound_sync": { "default": "mdi:music-note-off", "state": { "on": "mdi:music-note" } }
+    },
     "button": { "trigger": { "default": "mdi:creation" } },
     "light": { "tree": { "default": "mdi:pine-tree" } },
     "number": {

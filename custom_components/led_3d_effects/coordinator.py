@@ -14,6 +14,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import ApiError, AuthError, Led3dClient
 from .const import DOMAIN
+from .sound import SoundStatus
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,6 +35,7 @@ class Led3dCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def __init__(self, hass: HomeAssistant, entry: Led3dConfigEntry, client: Led3dClient) -> None:
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, always_update=False)
         self.client = client
+        self.sound = SoundStatus()
 
     @property
     def device_name(self) -> str:

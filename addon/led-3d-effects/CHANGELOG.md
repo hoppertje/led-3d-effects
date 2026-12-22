@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- New diagnostic entity **Sound sync** in the integration. It shows whether Home Assistant receives music from a WLED, from which address, and how many packets per second. That tells you where the sound gets lost when the app says "No sound received".
+
 ## 0.6.0
 
 - You now enter the name of your lights in the app, under **Settings**, next to the WLED address. The integration is called LED 3D Effects, you add it only once, and your lights are a device in it. Another name in the app also renames the device; entity IDs stay the same.

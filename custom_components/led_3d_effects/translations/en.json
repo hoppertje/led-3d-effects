@@ -33,6 +33,11 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "sound_sync": {
+        "name": "Sound sync"
+      }
+    },
     "number": {
       "slice_height": {
         "name": "Slice height"

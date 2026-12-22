@@ -27,6 +27,7 @@ SAMPLE = (Path(__file__).parent.parent / "sample_tree.csv").read_text()
 LIGHT = "light.christmas_tree"
 SWITCH = "switch.christmas_tree_cycle_effects"
 SPEED = "number.christmas_tree_effect_speed"
+SOUND_SYNC = "binary_sensor.christmas_tree_sound_sync"
 
 
 def free_port() -> int:
@@ -279,6 +280,10 @@ async def test_wrong_token(hass: HomeAssistant, server: TestServer) -> None:
 
 async def test_music_is_passed_on(hass: HomeAssistant, server: TestServer) -> None:
     entry = await add(hass, server)
+    await eventually(lambda: hass.states.get(SOUND_SYNC) is not None)
+    state = hass.states.get(SOUND_SYNC)
+    assert state.state == "off"
+    assert state.attributes["source"] is None
     receiver = server.app[API].engine.receiver
     packet = (
         b"00002\0" + bytes(6) + bytes.fromhex("00007f43") + b"\1\0" + bytes([200] * 16) + bytes(10)
@@ -291,6 +296,18 @@ async def test_music_is_passed_on(hass: HomeAssistant, server: TestServer) -> No
             return receiver.source() == "127.0.0.1"
 
         await eventually(heard)
+
+        def shown() -> bool:
+            wled.sendto(packet, ("127.0.0.1", sound.PORT))
+            state = hass.states.get(SOUND_SYNC)
+            return state.state == "on" and state.attributes["packets_per_second"] > 0
+
+        await eventually(shown)
+    attributes = hass.states.get(SOUND_SYNC).attributes
+    assert attributes["source"] == "127.0.0.1"
+    assert attributes["listening"]
+    assert attributes["error"] is None
+    assert attributes["addon_connected"]
     taken = receiver.take()
     assert taken
     assert taken.volume == 1

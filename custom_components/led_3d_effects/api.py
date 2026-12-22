@@ -53,11 +53,16 @@ class Led3dClient:
     async def trigger(self, name: str) -> None:
         await self._request("POST", "trigger", {"name": name})
 
+    @property
+    def connected(self) -> bool:
+        """Whether the WebSocket to the add-on is open, so that sound can be passed on."""
+        return self._ws is not None and not self._ws.closed
+
     async def forward_sound(self, queue: asyncio.Queue[bytes]) -> None:
         """Send sound over the open WebSocket. Without a connection it is dropped."""
         while True:
             packet = await queue.get()
-            if self._ws is not None and not self._ws.closed:
+            if self._ws is not None and self.connected:
                 with contextlib.suppress(aiohttp.ClientError, ConnectionError):
                     await self._ws.send_bytes(packet)
 

@@ -33,6 +33,11 @@ The tree can follow the music that another WLED hears. That WLED needs a microph
 2. In the app, the **React to music** card shows from which WLED it hears music.
 3. Turn on **React to music** to let every effect follow the volume and the beat, or choose one of the **Music** effects.
 
+If the app says "No sound received", look at the diagnostic entity **Sound sync** of your lights in Home Assistant:
+
+- **Disconnected**: the music doesn't reach Home Assistant. It is sent by multicast to 239.0.0.1, which some routers, WiFi access points and virtual machine hosts don't pass on. The attribute `error` says if the port could not be opened.
+- **Connected**, with `source` the address of your WLED: Home Assistant receives the music. If `addon_connected` is false, the integration has no connection to the add-on.
+
 Both WLEDs and Home Assistant must be in the same network. If nothing arrives over Wi-Fi, check that your router or access point doesn't block multicast. If the tree reacts too little or too much, change **Sensitivity**.
 
 By default, beats are limited to 3 per second and the light falls slowly. For a faster, sharper reaction, turn on **Allow fast flashing** in the settings. Fast flashing can cause seizures in people with photosensitive epilepsy, so ask your guests first.

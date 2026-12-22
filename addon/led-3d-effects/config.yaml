@@ -1,5 +1,5 @@
 name: LED 3D Effects
-version: "0.6.0"
+version: "0.6.1"
 slug: led_3d_effects
 description: 3D light effects for WLED, using LED positions scanned with MariMapper
 url: "https://github.com/hoppertje/led-3d-effects"

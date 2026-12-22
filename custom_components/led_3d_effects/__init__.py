@@ -14,7 +14,14 @@ from .const import DOMAIN
 from .coordinator import Led3dConfigEntry, Led3dCoordinator
 from .sound import async_receive
 
-PLATFORMS = [Platform.BUTTON, Platform.LIGHT, Platform.NUMBER, Platform.SELECT, Platform.SWITCH]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.LIGHT,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SWITCH,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: Led3dConfigEntry) -> bool:
@@ -44,7 +51,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: Led3dConfigEntry) -> boo
     entry.async_on_unload(coordinator.async_add_listener(follow_name))
     entry.async_create_background_task(hass, coordinator.async_listen(), "led_3d_effects listen")
     sound: asyncio.Queue[bytes] = asyncio.Queue(maxsize=8)
-    entry.async_create_background_task(hass, async_receive(sound), "led_3d_effects sound")
+    entry.async_create_background_task(
+        hass, async_receive(sound, coordinator.sound), "led_3d_effects sound"
+    )
     entry.async_create_background_task(hass, client.forward_sound(sound), "led_3d_effects forward")
     return True
 
